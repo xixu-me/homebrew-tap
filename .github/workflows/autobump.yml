@@ -9,6 +9,10 @@ on:
     paths:
       - .github/workflows/autobump.yml
       - .github/scripts/oppo-connect-release.cjs
+  pull_request:
+    paths:
+      - .github/workflows/autobump.yml
+      - .github/scripts/oppo-connect-release.cjs
   schedule:
     # Every 3 hours at 23 minutes past the hour
     - cron: "23 */3 * * *"
@@ -16,7 +20,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: autobump
+  group: autobump-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 env:
@@ -29,6 +33,7 @@ defaults:
 
 jobs:
   autobump:
+    if: github.event_name != 'pull_request'
     name: Bump ${{ matrix.package_kind }}
     strategy:
       fail-fast: false
@@ -97,7 +102,7 @@ jobs:
             done
 
   discover-oppo-connect:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -121,6 +126,9 @@ jobs:
           [[ -n "$release" ]] || exit 0
 
           version="$(jq -er '.arm64.version' <<<"$release")"
+          echo "Found OPPO Connect $version for both macOS architectures."
+          [[ "$GITHUB_EVENT_NAME" != pull_request ]] || exit 0
+
           existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
             --head "oppo-connect-$version" --state all --limit 1 --json number --jq '.[0].number // empty')"
           if [[ -n "$existing" ]]; then
@@ -133,7 +141,7 @@ jobs:
 
   publish-oppo-connect:
     needs: discover-oppo-connect
-    if: needs.discover-oppo-connect.outputs.release != ''
+    if: github.ref == 'refs/heads/main' && needs.discover-oppo-connect.outputs.release != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
