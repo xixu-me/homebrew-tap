@@ -43,6 +43,7 @@ cask "oppo-connect" do
               "/Library/LaunchDaemons/com.oplus.O+Connect.uninstall.plist",
             ]
 
+  # Preserve the File Provider sync root, which may contain user files.
   zap script: {
         executable: "/bin/rm",
         args:       [
@@ -62,7 +63,6 @@ cask "oppo-connect" do
         "~/Library/Application Support/FileProvider/com.oplus.devicespace.extension",
         "~/Library/Application Support/O+Connect",
         "~/Library/Caches/com.oplus.devicespace",
-        "~/Library/CloudStorage/OPPOConnect-DeviceSpace",
         "~/Library/Containers/com.oplus.devicespace.extension",
         "~/Library/Containers/O+Connect",
         "~/Library/Group Containers/group.com.oplus.devicespace",
