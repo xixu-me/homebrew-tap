@@ -5,19 +5,19 @@ cask "oppo-connect" do
   sha256 arm:   "52789642c8c6f9f20fed264d19a268fabcb8cdbc9d7130e7b785833392ae09ed",
          intel: "96cbf85bdf193036a95898a2135f88f344feb22f52eb93f76a655d5db5be67cd"
 
-  download_path = if arch == "arm64"
-    "57/34"
+  download_url = if arch == "arm64"
+    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/09/21/19/57/34/OppoConnect_#{version}_#{arch}_domestic_260916200816_794ab31695.dmg"
   else
-    "58/15"
+    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/09/21/19/58/15/OppoConnect_#{version}_#{arch}_domestic_260916200816_794ab31695.dmg"
   end
-  url "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/09/21/19/#{download_path}/OppoConnect_#{version}_#{arch}_domestic_260916200816_794ab31695.dmg",
+  url download_url,
       referer: "https://connect.oppo.com/"
   name "OPPO Connect"
   desc "Cross-device connectivity between OPPO devices and computers"
   homepage "https://connect.oppo.com/"
 
   livecheck do
-    skip "Version is returned by a signed API endpoint."
+    skip "The tap checks the signed OPPO download endpoint in its autobump workflow."
   end
 
   auto_updates true

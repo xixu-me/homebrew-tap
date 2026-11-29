@@ -8,6 +8,7 @@ on:
       - main
     paths:
       - .github/workflows/autobump.yml
+      - .github/scripts/oppo-connect-release.cjs
   schedule:
     # Every 3 hours at 23 minutes past the hour
     - cron: "23 */3 * * *"
@@ -94,3 +95,87 @@ jobs:
                 --auto \
                 --squash
             done
+
+  discover-oppo-connect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      release: ${{ steps.discover.outputs.release }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Find and verify the official OPPO Connect release
+        id: discover
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_PATH: ${{ runner.temp }}/oppo-browser/node_modules
+        run: |
+          npm install --prefix "$RUNNER_TEMP/oppo-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
+          release="$(node .github/scripts/oppo-connect-release.cjs discover)"
+          [[ -n "$release" ]] || exit 0
+
+          version="$(jq -er '.arm64.version' <<<"$release")"
+          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
+            --head "oppo-connect-$version" --state all --limit 1 --json number --jq '.[0].number // empty')"
+          if [[ -n "$existing" ]]; then
+            echo "OPPO Connect $version already has PR #$existing."
+            exit 0
+          fi
+
+          OPPO_RELEASE="$release" node .github/scripts/oppo-connect-release.cjs verify
+          printf 'release=%s\n' "$release" >> "$GITHUB_OUTPUT"
+
+  publish-oppo-connect:
+    needs: discover-oppo-connect
+    if: needs.discover-oppo-connect.outputs.release != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+
+      - name: Set up git
+        uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+
+      - name: Prepare and push the Cask update
+        id: bump
+        env:
+          OPPO_RELEASE: ${{ needs.discover-oppo-connect.outputs.release }}
+        run: |
+          version="$(node .github/scripts/oppo-connect-release.cjs bump)"
+          [[ -n "$version" ]] || exit 0
+          branch="oppo-connect-$version"
+          cask=Casks/oppo-connect.rb
+
+          # A previous run may have pushed the branch but failed to open its PR.
+          remote_head="$(git ls-remote --branches origin "refs/heads/$branch")"
+          if [[ -n "$remote_head" ]]; then
+            git fetch origin "refs/heads/$branch"
+            git show "FETCH_HEAD:$cask" | cmp - "$cask"
+          else
+            git add -- "$cask"
+            git diff --cached --check
+            git commit -m "oppo-connect $version"
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          printf 'branch=%s\nversion=%s\n' "$branch" "$version" >> "$GITHUB_OUTPUT"
+
+      - name: Open pull request
+        if: steps.bump.outputs.branch != ''
+        uses: Homebrew/actions/get-or-create-pull-request@b4c226ae32acab42c7c2c0745ad224a1e9958022
+        with:
+          head: ${{ steps.bump.outputs.branch }}
+          base: main
+          title: oppo-connect ${{ steps.bump.outputs.version }}
+          body: Both macOS DMGs match the SHA-256 values returned by the official OPPO China download page.
+          token: ${{ secrets.AUTOBUMP_TOKEN }}
