@@ -3,8 +3,8 @@ class Tzst < Formula
 
   desc "Zstandard-compressed tar archive utility"
   homepage "https://github.com/xixu-me/tzst"
-  url "https://github.com/xixu-me/tzst/archive/refs/tags/v1.3.4.tar.gz"
-  sha256 "a00e4f0d72a39aabe3d757697a3d0f5afd7bd361fa0a053ca6bb0637455ace2b"
+  url "https://github.com/xixu-me/tzst/archive/refs/tags/v1.3.5.tar.gz"
+  sha256 "639d91bcbb21f61dafb8ad6c0ed6aba86e5a8d8a346e7d7f70ebb87cd7b5f2a4"
   license "BSD-3-Clause"
 
   depends_on "cffi"
