@@ -1,14 +1,14 @@
 cask "oppo-connect" do
   arch arm: "arm64", intel: "x64"
 
-  version "17.20.0"
-  sha256 arm:   "52789642c8c6f9f20fed264d19a268fabcb8cdbc9d7130e7b785833392ae09ed",
-         intel: "96cbf85bdf193036a95898a2135f88f344feb22f52eb93f76a655d5db5be67cd"
+  version "17.100.11"
+  sha256 arm:   "2f8477748b4033ce4153af726586134678ba1c024f78acdff7f05c43049bba30",
+         intel: "ec91ba7298ebc1144083d49dff8322754a6f4537fbff50c2fa8f8d88bff6d98f"
 
   download_url = if arch == "arm64"
-    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/09/21/19/57/34/OppoConnect_#{version}_#{arch}_domestic_260916200816_794ab31695.dmg"
+    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/11/20/18/28/56/OppoConnect_17.100.11_arm64_domestic_261119143538_b8700cc065.dmg"
   else
-    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/09/21/19/58/15/OppoConnect_#{version}_#{arch}_domestic_260916200816_794ab31695.dmg"
+    "https://pc-assistant-cn.allawnfs.com/uploads/web/dmg/2026/11/20/18/29/33/OppoConnect_17.100.11_x64_domestic_261119143540_b8700cc065.dmg"
   end
   url download_url,
       referer: "https://connect.oppo.com/"
