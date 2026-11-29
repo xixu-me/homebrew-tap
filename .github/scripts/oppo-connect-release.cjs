@@ -41,15 +41,37 @@ async function discover() {
   try {
     const release = {};
     for (const [arch, label] of downloads) {
-      const page = await browser.newPage({ viewport: { width: 1460, height: 1000 }, acceptDownloads: false });
-      page.setDefaultTimeout(15_000);
+      const page = await browser.newPage({
+        viewport: { width: 1460, height: 1000 },
+        locale: "zh-CN",
+        acceptDownloads: false,
+      });
+      page.setDefaultTimeout(45_000);
+      const failedScripts = [];
+      page.on("requestfailed", (request) => {
+        if (request.resourceType() === "script") {
+          failedScripts.push(new URL(request.url()).pathname + ": " + request.failure()?.errorText);
+        }
+      });
       // Let OPPO make its signed request and keep the page open while reading the response.
-      await page.route(
-        (url) => url.origin === cdn && url.pathname.endsWith(".dmg"),
-        (route) => route.fulfill({ status: 204 }),
-      );
-      await page.goto(homepage + "/zh-CN#/pc", { waitUntil: "domcontentloaded" });
-      await page.getByText("下载 macOS 版", { exact: true }).last().click();
+      await page.route("**/*", (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.origin === cdn && url.pathname.endsWith(".dmg")) return route.fulfill({ status: 204 });
+        if (["font", "image", "media"].includes(request.resourceType())) return route.abort();
+        return route.continue();
+      });
+      try {
+        await page.goto(homepage + "/zh-CN#/pc", { waitUntil: "domcontentloaded" });
+        await page.getByText("下载 macOS 版", { exact: true }).first().click();
+      } catch (error) {
+        const url = new URL(page.url());
+        const title = await page.title().catch(() => "");
+        const text = await page.locator("body").innerText({ timeout: 2000 }).catch(() => "");
+        console.error("OPPO download page:", url.origin + url.pathname + url.hash, title, text.slice(0, 500));
+        if (failedScripts.length) console.error("Failed OPPO scripts:", failedScripts);
+        throw error;
+      }
       const [response] = await Promise.all([
         page.waitForResponse((candidate) => {
           const url = new URL(candidate.url());
