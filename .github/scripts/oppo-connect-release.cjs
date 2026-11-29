@@ -39,14 +39,17 @@ function validateRelease(release) {
 async function discover() {
   // OPPO uses split DNS. The same hostname serves the international site from GitHub's default resolver.
   const host = new URL(homepage).hostname;
-  const dnsUrl = new URL("https://dns.alidns.com/resolve");
-  dnsUrl.search = new URLSearchParams({ name: host, type: "A" });
+  const dnsUrl = new URL("https://dns.google/resolve");
+  // Use a public mainland resolver subnet as the regional DNS hint.
+  dnsUrl.search = new URLSearchParams({ name: host, type: "A", edns_client_subnet: "223.5.5.0/24" });
   const dnsResponse = await fetch(dnsUrl, { signal: AbortSignal.timeout(15_000) });
   if (!dnsResponse.ok) throw new Error("Could not resolve the OPPO China site");
   const dns = await dnsResponse.json();
   const address = dns.Answer?.find((answer) => answer.name === host + "." &&
     answer.type === 1 && isIPv4(answer.data))?.data;
-  if (dns.Status !== 0 || !address) throw new Error("No address for the OPPO China site");
+  if (dns.Status !== 0 || !address) {
+    throw new Error("No address for the OPPO China site (DNS status " + dns.Status + ")");
+  }
 
   const { chromium } = require("playwright-core");
   const browser = await chromium.launch({
@@ -83,7 +86,11 @@ async function discover() {
         const url = new URL(page.url());
         const title = await page.title().catch(() => "");
         const text = await page.locator("body").innerText({ timeout: 2000 }).catch(() => "");
-        console.error("OPPO download page:", url.origin + url.pathname + url.hash, title, text.slice(0, 500));
+        console.error("OPPO download page:", JSON.stringify({
+          url: url.origin + url.pathname + url.hash,
+          title,
+          text: text.slice(0, 500),
+        }));
         if (failedScripts.length) console.error("Failed OPPO scripts:", failedScripts);
         throw error;
       }
