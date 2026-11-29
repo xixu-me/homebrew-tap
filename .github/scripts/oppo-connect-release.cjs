@@ -1,5 +1,6 @@
 const { createHash } = require("node:crypto");
 const { readFileSync, writeFileSync } = require("node:fs");
+const { isIPv4 } = require("node:net");
 
 const caskPath = "Casks/oppo-connect.rb";
 const homepage = "https://connect.oppo.com";
@@ -36,8 +37,22 @@ function validateRelease(release) {
 }
 
 async function discover() {
+  // OPPO uses split DNS. The same hostname serves the international site from GitHub's default resolver.
+  const host = new URL(homepage).hostname;
+  const dnsUrl = new URL("https://dns.alidns.com/resolve");
+  dnsUrl.search = new URLSearchParams({ name: host, type: "A" });
+  const dnsResponse = await fetch(dnsUrl, { signal: AbortSignal.timeout(15_000) });
+  if (!dnsResponse.ok) throw new Error("Could not resolve the OPPO China site");
+  const dns = await dnsResponse.json();
+  const address = dns.Answer?.find((answer) => answer.name === host + "." &&
+    answer.type === 1 && isIPv4(answer.data))?.data;
+  if (dns.Status !== 0 || !address) throw new Error("No address for the OPPO China site");
+
   const { chromium } = require("playwright-core");
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch({
+    channel: "chrome",
+    args: ["--host-resolver-rules=MAP " + host + " " + address],
+  });
   try {
     const release = {};
     for (const [arch, label] of downloads) {
