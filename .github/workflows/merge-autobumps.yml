@@ -1,0 +1,45 @@
+name: Merge verified package updates
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [brew test-bot, Workflow checks, brew bump]
+    types: [completed]
+    branches: [main, 'bump-**', 'oppo-connect-**', 'chatterfly-**']
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      ((github.event.workflow_run.name == 'brew bump' && github.event.workflow_run.head_branch == 'main') ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)))
+    concurrency:
+      group: merge-autobumps
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: main
+          fetch-depth: 0
+          # A push with GITHUB_TOKEN would suppress the existing push and PR checks.
+          token: ${{ secrets.AUTOBUMP_TOKEN }}
+
+      - name: Set up git
+        uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        with:
+          username: github-actions[bot]
+
+      - name: Fast-forward verified update commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/merge-autobumps.sh
