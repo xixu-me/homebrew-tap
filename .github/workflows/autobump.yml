@@ -9,12 +9,10 @@ on:
     paths:
       - .github/workflows/autobump.yml
       - .github/scripts/oppo-connect-release.cjs
-      - .github/scripts/chatterfly-release.cjs
   pull_request:
     paths:
       - .github/workflows/autobump.yml
       - .github/scripts/oppo-connect-release.cjs
-      - .github/scripts/chatterfly-release.cjs
   schedule:
     # Every 3 hours at 23 minutes past the hour
     - cron: "23 */3 * * *"
@@ -161,90 +159,4 @@ jobs:
           base: main
           title: oppo-connect ${{ steps.bump.outputs.version }}
           body: Both macOS DMGs match the SHA-256 values returned by the official OPPO China download page.
-          token: ${{ secrets.AUTOBUMP_TOKEN }}
-
-  discover-chatterfly:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      release: ${{ steps.discover.outputs.release }}
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: Find and verify the official Chatterfly release
-        id: discover
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          release="$(node .github/scripts/chatterfly-release.cjs discover)"
-          [[ -n "$release" ]] || exit 0
-
-          version="$(jq -er '.version' <<<"$release")"
-          echo "Found Chatterfly $version."
-          [[ "$GITHUB_EVENT_NAME" != pull_request ]] || exit 0
-
-          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
-            --head "chatterfly-$version" --state all --limit 1 --json number --jq '.[0].number // empty')"
-          if [[ -n "$existing" ]]; then
-            echo "Chatterfly $version already has PR #$existing."
-            exit 0
-          fi
-
-          CHATTERFLY_RELEASE="$release" node .github/scripts/chatterfly-release.cjs verify
-          printf 'release=%s\n' "$release" >> "$GITHUB_OUTPUT"
-
-  publish-chatterfly:
-    needs: discover-chatterfly
-    if: github.ref == 'refs/heads/main' && needs.discover-chatterfly.outputs.release != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: main
-
-      - name: Set up git
-        uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
-        with:
-          username: github-actions[bot]
-
-      - name: Prepare and push the Cask update
-        id: bump
-        env:
-          CHATTERFLY_RELEASE: ${{ needs.discover-chatterfly.outputs.release }}
-        run: |
-          version="$(node .github/scripts/chatterfly-release.cjs bump)"
-          [[ -n "$version" ]] || exit 0
-          branch="chatterfly-$version"
-          cask=Casks/chatterfly.rb
-
-          remote_head="$(git ls-remote --branches origin "refs/heads/$branch")"
-          if [[ -n "$remote_head" ]]; then
-            git fetch origin "refs/heads/$branch"
-            git show "FETCH_HEAD:$cask" | cmp - "$cask"
-          else
-            git add -- "$cask"
-            git diff --cached --check
-            git commit -m "chatterfly $version"
-            git push origin "HEAD:refs/heads/$branch"
-          fi
-          printf 'branch=%s\nversion=%s\n' "$branch" "$version" >> "$GITHUB_OUTPUT"
-
-      - name: Open pull request
-        if: steps.bump.outputs.branch != ''
-        uses: Homebrew/actions/get-or-create-pull-request@b4c226ae32acab42c7c2c0745ad224a1e9958022
-        with:
-          head: ${{ steps.bump.outputs.branch }}
-          base: main
-          title: chatterfly ${{ steps.bump.outputs.version }}
-          body: The version, URL and SHA-256 were read from Chatterfly's official macOS download configuration.
           token: ${{ secrets.AUTOBUMP_TOKEN }}

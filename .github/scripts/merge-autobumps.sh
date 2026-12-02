@@ -24,7 +24,7 @@ successful_jobs() {
 pull_requests=$(gh api --paginate "$repo/pulls?state=open&base=main&per_page=100" --jq '
   .[] | select(.draft == false and .head.repo.full_name == .base.repo.full_name)
   | select(.user.login == .base.repo.owner.login or .user.login == "github-actions[bot]")
-  | select(.head.ref | test("^(bump-|oppo-connect-[0-9]|chatterfly-[0-9])"))
+  | select(.head.ref | test("^(bump-|oppo-connect-[0-9])"))
   | [.number, .head.ref, .head.sha] | @tsv')
 
 while IFS=$'\t' read -r number branch head; do
@@ -47,7 +47,6 @@ while IFS=$'\t' read -r number branch head; do
   case "$branch" in
     bump-"$package_token"-*) ;;
     oppo-connect-[0-9]*) [[ "$package_file" == Casks/oppo-connect.rb ]] || continue ;;
-    chatterfly-[0-9]*) [[ "$package_file" == Casks/chatterfly.rb ]] || continue ;;
     *) continue ;;
   esac
 

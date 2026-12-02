@@ -1,37 +1,49 @@
 cask "chatterfly" do
-  version "1.0.14.13637"
+  version "1.0.14.13637,2026112800"
   sha256 "23a1bb21f200894a3323b5b0aadcd0e6e50d1452051a4c7b91e51334d8e7eb34"
 
-  url "https://chatterfly.gtimg.com/fe/pkg/2026112800/Chatterfly_V#{version}.zip"
+  url "https://chatterfly.gtimg.com/fe/pkg/#{version.csv.second}/Chatterfly_V#{version.csv.first}.zip"
   name "Chatterfly"
   desc "AI voice input assistant"
   homepage "https://chatterfly.tencent.com/"
 
   livecheck do
-    skip "The tap checks the official Chatterfly download manifest in its autobump workflow."
+    url "https://chatterfly.tencent.com/changelog"
+    regex(/__DOWNLOAD_CONFIG__\s*=\s*(\{.*?\})\s*;/m)
+    strategy :page_match do |page, regex|
+      match = page.match(regex)
+      next if match.blank?
+
+      mac = JSON.parse(match[1])["mac"]
+      download = mac&.fetch("url", nil)&.match(
+        %r{\Ahttps://chatterfly\.gtimg\.com/fe/pkg/(\d+)/Chatterfly_V(\d+(?:\.\d+)+)\.zip\z}i,
+      )
+      next if download.blank? || download[2] != mac["version"]
+
+      "#{download[2]},#{download[1]}"
+    end
   end
 
   auto_updates true
   depends_on macos: :monterey
-  container nested: "Chatterfly_V#{version}.app/Contents/Resources/ChatterFly.zip"
+  container nested: "Chatterfly_V#{version.csv.first}.app/Contents/Resources/ChatterFly.zip"
 
   input_method "Chatterfly.app", target: "/Library/Input Methods/Chatterfly.app"
-  # Keep the vendor agents in the system scope because their programs run from
-  # /Library/Input Methods/Chatterfly.app.
-  artifact "com.tencent.ChatterflyServices.plist",
-           target: "/Library/LaunchAgents/com.tencent.ChatterflyServices.plist"
-  artifact "com.tencent.ChatterflyTaskManager.plist",
-           target: "/Library/LaunchAgents/com.tencent.ChatterflyTaskManager.plist"
 
   postflight_steps do
-    set_permissions [
-      "/Library/LaunchAgents/com.tencent.ChatterflyServices.plist",
-      "/Library/LaunchAgents/com.tencent.ChatterflyTaskManager.plist",
-    ], "0644", recursive: false
-    set_ownership [
-      "/Library/LaunchAgents/com.tencent.ChatterflyServices.plist",
-      "/Library/LaunchAgents/com.tencent.ChatterflyTaskManager.plist",
-    ], user: "root", group: "wheel", recursive: false
+    run "/usr/bin/install",
+        args: [
+          "-o",
+          "root",
+          "-g",
+          "wheel",
+          "-m",
+          "0644",
+          "{{staged_path}}/com.tencent.ChatterflyServices.plist",
+          "{{staged_path}}/com.tencent.ChatterflyTaskManager.plist",
+          "/Library/LaunchAgents",
+        ],
+        sudo: true
   end
 
   uninstall launchctl: [
@@ -44,20 +56,27 @@ cask "chatterfly" do
               "~/Library/LaunchAgents/com.tencent.ChatterflyTaskManager.plist",
             ]
 
-  zap delete: [
-        "/tmp/imeInstallerSuccess.log",
-        "/tmp/imeInstll.log",
-      ],
-      trash:  [
-        "~/Library/Application Support/Chatterfly",
-        "~/Library/Caches/com.tencent.inputmethod.chatterfly",
-        "~/Library/Caches/com.tencent.yuanbao.installType",
-        "~/Library/HTTPStorages/com.tencent.inputmethod.chatterfly",
-        "~/Library/Logs/Chatterfly",
-        "~/Library/Preferences/com.tencent.Chatterfly.plist",
-        "~/Library/Preferences/com.tencent.inputmethod.chatterfly.plist",
-        "~/Library/Saved Application State/com.tencent.inputmethod.chatterfly.savedState",
-      ]
+  zap trash: [
+    "~/Library/Application Support/Chatterfly",
+    "~/Library/Application Support/com.tencent.ChatterflyPreference",
+    "~/Library/Application Support/com.tencent.ChatterflyTaskManager",
+    "~/Library/Application Support/com.tencent.inputmethod.chatterfly",
+    "~/Library/Caches/ChatterflyServices",
+    "~/Library/Caches/com.tencent.ChatterflyPreference",
+    "~/Library/Caches/com.tencent.ChatterflyTaskManager",
+    "~/Library/Caches/com.tencent.inputmethod.chatterfly",
+    "~/Library/Caches/com.tencent.yuanbao.installType",
+    "~/Library/HTTPStorages/ChatterflyServices",
+    "~/Library/HTTPStorages/com.tencent.ChatterflyPreference",
+    "~/Library/HTTPStorages/com.tencent.ChatterflyTaskManager",
+    "~/Library/HTTPStorages/com.tencent.inputmethod.chatterfly",
+    "~/Library/Logs/Chatterfly",
+    "~/Library/Preferences/ChatterflyServices.plist",
+    "~/Library/Preferences/com.tencent.ChatterflyPreference.plist",
+    "~/Library/Preferences/com.tencent.ChatterflyTaskManager.plist",
+    "~/Library/Preferences/com.tencent.inputmethod.chatterfly.plist",
+    "~/Library/Saved Application State/com.tencent.inputmethod.chatterfly.savedState",
+  ]
 
   caveats do
     logout

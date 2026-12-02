@@ -5,7 +5,7 @@ on:
   workflow_run:
     workflows: [brew test-bot, Workflow checks, brew bump]
     types: [completed]
-    branches: [main, 'bump-**', 'oppo-connect-**', 'chatterfly-**']
+    branches: [main, 'bump-**', 'oppo-connect-**']
 
 permissions: {}
 
