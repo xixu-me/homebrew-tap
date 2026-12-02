@@ -8,19 +8,10 @@ cask "chatterfly" do
   homepage "https://chatterfly.tencent.com/"
 
   livecheck do
-    url "https://chatterfly.tencent.com/changelog"
-    regex(/__DOWNLOAD_CONFIG__\s*=\s*(\{.*?\})\s*;/m)
+    url :homepage
+    regex(%r{/fe/pkg/(\d+)/Chatterfly[._-]v?(\d+(?:\.\d+)+)\.zip}i)
     strategy :page_match do |page, regex|
-      match = page.match(regex)
-      next if match.blank?
-
-      mac = JSON.parse(match[1])["mac"]
-      download = mac&.fetch("url", nil)&.match(
-        %r{\Ahttps://chatterfly\.gtimg\.com/fe/pkg/(\d+)/Chatterfly_V(\d+(?:\.\d+)+)\.zip\z}i,
-      )
-      next if download.blank? || download[2] != mac["version"]
-
-      "#{download[2]},#{download[1]}"
+      page.scan(regex).map { |match| "#{match[1]},#{match[0]}" }
     end
   end
 
