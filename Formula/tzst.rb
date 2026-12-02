@@ -3,8 +3,8 @@ class Tzst < Formula
 
   desc "Zstandard-compressed tar archive utility"
   homepage "https://github.com/xixu-me/tzst"
-  url "https://github.com/xixu-me/tzst/archive/refs/tags/v1.3.5.tar.gz"
-  sha256 "639d91bcbb21f61dafb8ad6c0ed6aba86e5a8d8a346e7d7f70ebb87cd7b5f2a4"
+  url "https://files.pythonhosted.org/packages/9a/e8/a5485d63b9df7ba10a9e4af449d45fc6506abb4a983ffa017244b5b7a803/tzst-1.3.5.tar.gz"
+  sha256 "41ff7df17b120309ac5c79a5d7e1ee1e4b663b7ecaf5196609bca900751978b0"
   license "BSD-3-Clause"
 
   depends_on "cffi"
@@ -20,10 +20,10 @@ class Tzst < Formula
   end
 
   test do
-    system bin/"tzst", "--help"
-
     (testpath/"input.txt").write "Homebrew"
-    system bin/"tzst", "a", testpath/"archive.tzst", testpath/"input.txt"
-    system bin/"tzst", "t", testpath/"archive.tzst"
+    system bin/"tzst", "a", "archive.tzst", "input.txt"
+    system bin/"tzst", "t", "archive.tzst"
+    system bin/"tzst", "x", "archive.tzst", "--output", "extracted"
+    assert_equal "Homebrew", (testpath/"extracted/input.txt").read
   end
 end
