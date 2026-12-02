@@ -12,7 +12,7 @@ cask "sparkle-mihomo" do
 
   livecheck do
     url :url
-    strategy :github_latest
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
   auto_updates true
@@ -30,30 +30,19 @@ cask "sparkle-mihomo" do
               "/Library/PrivilegedHelperTools/sparkle.helper",
             ]
 
-  zap script: {
-        executable: "/bin/sh",
-        args:       [
-          "-c",
-          <<~SH,
-            set -eu
-            console_user="$(/usr/bin/stat -f %Su /dev/console)"
-            /bin/rm -rf -- \
-              "/var/root/Library/Application Support/sparkle" \
-              "/Users/${console_user}/Library/Application Support/sparkle" \
-              /tmp/sparkle-service.log \
-              /tmp/sparkle-service.previous.log \
-              /tmp/sparkle-service.sock \
-              /tmp/sparkle-mihomo-api.sock \
-              /tmp/sparkle-mihomo-api-noperm.sock \
-              /tmp/sparkle-mihomo-external.sock \
-              /tmp/sparkle.helper \
-              /tmp/sparkle-helper.sock
-          SH
-        ],
-        sudo:       true,
-      },
+  zap delete: [
+        "/tmp/sparkle-helper.sock",
+        "/tmp/sparkle-mihomo-api-noperm.sock",
+        "/tmp/sparkle-mihomo-api.sock",
+        "/tmp/sparkle-mihomo-external.sock",
+        "/tmp/sparkle-service.log",
+        "/tmp/sparkle-service.previous.log",
+        "/tmp/sparkle-service.sock",
+        "/tmp/sparkle.helper",
+        "/var/root/Library/Application Support/sparkle",
+      ],
       trash:  [
-        "~/Library/Application Support/Sparkle",
+        "~/Library/Application Support/{Sparkle,sparkle}",
         "~/Library/Caches/sparkle.app",
         "~/Library/Logs/Sparkle",
         "~/Library/Preferences/sparkle.app.plist",
