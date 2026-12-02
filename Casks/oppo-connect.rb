@@ -44,16 +44,10 @@ cask "oppo-connect" do
             ]
 
   # Preserve the File Provider sync root, which may contain user files.
-  zap script: {
-        executable: "/bin/rm",
-        args:       [
-          "-rf",
-          "--",
-          "/Library/Application Support/O+Connect",
-          "/Library/Logs/devicespace",
-        ],
-        sudo:       true,
-      },
+  zap delete: [
+        "/Library/Application Support/O+Connect",
+        "/Library/Logs/devicespace",
+      ],
       trash:  [
         "~/Library/Application Scripts/com.oplus.devicespace.extension",
         "~/Library/Application Scripts/com.oplus.devicespace.remotehelper",
