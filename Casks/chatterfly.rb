@@ -21,22 +21,6 @@ cask "chatterfly" do
 
   input_method "Chatterfly.app", target: "/Library/Input Methods/Chatterfly.app"
 
-  postflight_steps do
-    run "/usr/bin/install",
-        args: [
-          "-o",
-          "root",
-          "-g",
-          "wheel",
-          "-m",
-          "0644",
-          "{{staged_path}}/com.tencent.ChatterflyServices.plist",
-          "{{staged_path}}/com.tencent.ChatterflyTaskManager.plist",
-          "/Library/LaunchAgents",
-        ],
-        sudo: true
-  end
-
   uninstall launchctl: [
               "com.tencent.ChatterflyServices",
               "com.tencent.ChatterflyTaskManager",
