@@ -32,7 +32,10 @@ cask "oppo-connect" do
               "com.oplus.openclaw",
               "com.oplus.openclaw.dev",
             ],
-            quit:       ["com.oplus.devicespace", "com.oplus.devicespace.remotehelper"],
+            quit:       [
+              "com.oplus.devicespace",
+              "com.oplus.devicespace.remotehelper",
+            ],
             login_item: "OPPO 互联",
             delete:     [
               "/Library/Application Support/O+ConnectRoot",

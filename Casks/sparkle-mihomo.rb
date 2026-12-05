@@ -20,7 +20,10 @@ cask "sparkle-mihomo" do
 
   pkg "sparkle-macos-#{version}-#{arch}.pkg"
 
-  uninstall launchctl:  ["SparkleService", "sparkle.helper"],
+  uninstall launchctl:  [
+              "sparkle.helper",
+              "SparkleService",
+            ],
             quit:       "sparkle.app",
             login_item: { path: "/Applications/Sparkle.app" },
             pkgutil:    "sparkle.app",
