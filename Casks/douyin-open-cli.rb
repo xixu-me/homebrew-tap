@@ -29,7 +29,6 @@ cask "douyin-open-cli" do
   end
 
   binary "douyin-open-cli"
-  artifact "skills/douyin-open-cli", target: "~/.agents/skills/douyin-open-cli"
 
   zap trash: [
     "~/.cache/douyin-open-cli",
