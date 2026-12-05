@@ -31,9 +31,14 @@ cask "douyin-open-cli" do
   binary "douyin-open-cli"
 
   zap trash: [
+    "~/.cache/byted_auth_client",
     "~/.cache/douyin-open-cli",
+    "~/.cache/pc-device-sdk-go",
     "~/.config/douyin-open-cli",
+    "~/Library/Application Support/device-register",
     "~/Library/Application Support/douyin-open-cli",
+    "~/Library/Caches/byted_auth_client",
     "~/Library/Caches/douyin-open-cli",
+    "~/Library/Caches/pc-device-sdk-go",
   ]
 end
