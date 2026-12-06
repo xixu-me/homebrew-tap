@@ -30,7 +30,8 @@ cask "omlx" do
   binary "#{appdir}/oMLX.app/Contents/MacOS/omlx-cli", target: "omlx"
   binary "#{appdir}/oMLX.app/Contents/MacOS/omlx-cluster-python"
 
-  uninstall quit: "app.omlx"
+  uninstall quit:   "app.omlx",
+            signal: ["TERM", "app.omlx"]
 
   zap trash: [
     "~/.omlx",
