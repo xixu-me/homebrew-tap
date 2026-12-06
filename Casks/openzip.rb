@@ -1,6 +1,6 @@
 cask "openzip" do
-  version "1.1.0"
-  sha256 "18ead39e67af734cb9d5e37963d8fbd0ffd69bd1e2698ae40f7ba98b0b627bd5"
+  version "1.2.0"
+  sha256 "f5e826abecd61ec1c8440d34db77774aacb7533a731b9ee9908869f1abad42a6"
 
   url "https://github.com/burakgon/openzip-mac/releases/download/v#{version}/OpenZip.dmg"
   name "OpenZip"
