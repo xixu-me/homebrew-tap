@@ -26,17 +26,19 @@ cask "muse" do
             ],
             quit:      "com.meta.endo"
 
-  zap trash: [
-    "~/Library/Application Support/com.meta.endo",
-    "~/Library/Application Support/com.meta.prototypes.endo.native-saved-account",
-    "~/Library/Application Support/com.meta.prototypes.endo.tokens",
-    "~/Library/Application Support/Hatch",
-    "~/Library/Application Support/Muse",
-    "~/Library/Caches/com.meta.endo",
-    "~/Library/HTTPStorages/com.meta.endo",
-    "~/Library/HTTPStorages/com.meta.endo.binarycookies",
-    "~/Library/Preferences/com.meta.endo.plist",
-    "~/Library/Saved Application State/com.meta.endo.savedState",
-    "~/Library/WebKit/com.meta.endo",
-  ]
+  zap delete: "/Library/Application Support/com.meta.endo.locked-use",
+      trash:  [
+        "~/Library/Application Support/com.meta.endo",
+        "~/Library/Application Support/com.meta.prototypes.endo.native-saved-account",
+        "~/Library/Application Support/com.meta.prototypes.endo.tokens",
+        "~/Library/Application Support/Hatch",
+        "~/Library/Application Support/Muse",
+        "~/Library/Caches/com.meta.endo",
+        "~/Library/Caches/hatch-image-thumbnail-cache",
+        "~/Library/HTTPStorages/com.meta.endo",
+        "~/Library/HTTPStorages/com.meta.endo.binarycookies",
+        "~/Library/Preferences/com.meta.endo.plist",
+        "~/Library/Saved Application State/com.meta.endo.savedState",
+        "~/Library/WebKit/com.meta.endo",
+      ]
 end

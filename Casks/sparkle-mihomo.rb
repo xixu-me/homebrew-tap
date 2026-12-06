@@ -30,6 +30,7 @@ cask "sparkle-mihomo" do
             delete:     [
               "/Applications/Sparkle.app",
               "/Library/LaunchDaemons/sparkle.helper.plist",
+              "/Library/LaunchDaemons/SparkleService.plist",
               "/Library/PrivilegedHelperTools/sparkle.helper",
             ]
 
@@ -42,11 +43,15 @@ cask "sparkle-mihomo" do
         "/tmp/sparkle-service.previous.log",
         "/tmp/sparkle-service.sock",
         "/tmp/sparkle.helper",
+        "/var/log/SparkleService.*.log",
         "/var/root/Library/Application Support/sparkle",
       ],
       trash:  [
+        "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/sparkle.app.sfl*",
         "~/Library/Application Support/{Sparkle,sparkle}",
         "~/Library/Caches/sparkle.app",
+        "~/Library/Caches/sparkle.app.ShipIt",
+        "~/Library/HTTPStorages/sparkle.app",
         "~/Library/Logs/Sparkle",
         "~/Library/Preferences/sparkle.app.plist",
         "~/Library/Saved Application State/sparkle.app.savedState",
