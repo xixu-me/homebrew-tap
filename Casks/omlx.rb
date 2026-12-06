@@ -14,9 +14,12 @@ cask "omlx" do
   desc "LLM inference server with continuous batching and SSD caching"
   homepage "https://omlx.ai/"
 
+  # The "latest" release on GitHub can sometimes be a dev or RC version, so we
+  # have to check all releases to identify the latest stable version.
   livecheck do
     url :url
-    strategy :github_latest
+    regex(/^v?(\d+(?:\.\d+)+)$/i)
+    strategy :github_releases
   end
 
   auto_updates true
@@ -24,11 +27,14 @@ cask "omlx" do
   depends_on macos: :sequoia
 
   app "oMLX.app"
+  binary "#{appdir}/oMLX.app/Contents/MacOS/omlx-cli", target: "omlx"
+  binary "#{appdir}/oMLX.app/Contents/MacOS/omlx-cluster-python"
 
   uninstall quit: "app.omlx"
 
   zap trash: [
     "~/.omlx",
+    "~/Library/Application Support/CrashReporter/oMLX_*.plist",
     "~/Library/Application Support/oMLX",
     "~/Library/Caches/app.omlx",
     "~/Library/HTTPStorages/app.omlx",
