@@ -1,4 +1,4 @@
-require_relative "../lib/muse_download_strategy"
+require_relative "../lib/muse_download_strategy" unless defined?(MuseDownloadStrategy)
 
 cask "muse" do
   version "15.1"
