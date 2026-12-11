@@ -1,7 +1,7 @@
 require_relative "../lib/muse_download_strategy" unless defined?(MuseDownloadStrategy)
 
 cask "muse" do
-  version "15.1"
+  version "16.0"
   sha256 :no_check
 
   url "https://www.facebook.com/endo/release/appcast.xml?channel=production",
