@@ -34,7 +34,7 @@ cask "hongguo-open-player" do
 
   caveats <<~EOS
     Hongguo Open Player macOS builds are not signed or notarized.
-    macOS Gatekeeper may block it on first launch; allow it in
-    System Settings -> Privacy & Security.
+    macOS may report the app as damaged on first launch; see the upstream
+    README at #{homepage} for macOS launch instructions.
   EOS
 end
