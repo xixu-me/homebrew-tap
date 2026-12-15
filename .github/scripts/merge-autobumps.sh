@@ -65,8 +65,8 @@ while IFS=$'\t' read -r number branch head; do
 
   pr=$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" \
     --json state,isDraft,baseRefName,baseRefOid,headRefOid,mergeStateStatus,reviewDecision,autoMergeRequest)
-  if ! jq -e --arg head "$head" --arg base "$base" '
-    .state == "OPEN" and (.isDraft | not) and .baseRefName == "main" and .baseRefOid == $base
+  if ! jq -e --arg head "$head" '
+    .state == "OPEN" and (.isDraft | not) and .baseRefName == "main"
     and .headRefOid == $head and .autoMergeRequest == null
     and .reviewDecision != "CHANGES_REQUESTED" and .reviewDecision != "REVIEW_REQUIRED"
   ' <<< "$pr" >/dev/null; then
@@ -85,7 +85,11 @@ while IFS=$'\t' read -r number branch head; do
     continue
   fi
 
-  [[ $(jq -r '.mergeStateStatus' <<< "$pr") == CLEAN ]] || continue
+  if ! jq -e --arg base "$base" '
+    .baseRefOid == $base and .mergeStateStatus == "CLEAN"
+  ' <<< "$pr" >/dev/null; then
+    continue
+  fi
   git push origin "$head:refs/heads/main"
   echo "Fast-forwarded main to $head from #$number."
 done <<< "$pull_requests"
