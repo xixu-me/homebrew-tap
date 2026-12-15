@@ -1,9 +1,9 @@
 cask "hongguo-drama" do
   arch arm: "arm64", intel: "x64"
 
-  version "9.3"
-  sha256 arm:   "9a30e27ad5cb0f09c60f07a3694c5ebba82ae397081a44fa6f70b1c492e07028",
-         intel: "81dd9a21de0def69416ab8bb4642c561d2310a305b0821cfcf7e19f81f91f8de"
+  version "9.4"
+  sha256 arm:   "8c0f6f519f2ffd7e962eeb423798bf3b47e62f3a4f746ba790b8feab9452ffe3",
+         intel: "61b905a0b17d4c805ae4c12bf7542c60639ebc57ff746c032e5509d754a41ade"
 
   url "https://github.com/jackotom/hongguo-drama/releases/download/v#{version}/Hongguo-#{version}-mac-#{arch}.dmg"
   name "Hongguo Drama"
