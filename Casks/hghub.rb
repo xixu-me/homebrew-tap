@@ -1,9 +1,9 @@
 cask "hghub" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.2.3"
-  sha256 arm:   "c0035ca9c78bc969a512f5c28de5e5425f1e04fbbac5cdf39780668424d3a2f2",
-         intel: "666f2461995805975057fe44c5986ce533ea46754cea6dd65e0275360b821db9"
+  version "1.3.0"
+  sha256 arm:   "e266c960afcd13599ffe0b3281b29bb13aa55e2f8e38ebd2e878f359d830a80a",
+         intel: "b0180c902337c06d8ca13a11a1553c6f314c5643ff83b6212ef971be22488e02"
 
   url "https://github.com/Kepler16f/HGhub/releases/download/v#{version}/HGhub_#{version}_#{arch}.dmg"
   name "HGhub"
