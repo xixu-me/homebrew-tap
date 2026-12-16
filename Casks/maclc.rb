@@ -1,6 +1,6 @@
 cask "maclc" do
-  version "2.5"
-  sha256 "98e117d82f669feab9f0fc987331685777a30b4b0a9b476935bfe4a4f08529f7"
+  version "2.6"
+  sha256 "a3adc40b7cbc3b350d8d4087baf7a04e9597b9c064fdc1e971b2721dae8d13fb"
 
   url "https://github.com/OZBM/MacLC/releases/download/#{version}/maclc-#{version}.dmg"
   name "MacLC"
