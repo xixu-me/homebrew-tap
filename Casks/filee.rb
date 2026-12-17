@@ -1,9 +1,9 @@
 cask "filee" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.6.0"
-  sha256 arm:   "a017208b7f474d15f14e8f5a2fd505cc7dd8ffd82ab9fda40bc7b083dc3bde8a",
-         intel: "3450c05c9e8e23a0a205bdab27a245f13461df80378b84ea531365c37e5c824b"
+  version "2.7.0"
+  sha256 arm:   "19361b0228d042493d4ce1b17d601942642e517937c585753b4f0cc90256ef5d",
+         intel: "8c829b70933e6eb13bb4d2377d5a9280f262786289ebe227d01fc75dac7fdc91"
 
   url "https://github.com/KnifeLemon/Filee/releases/download/v#{version}/Filee-#{version}-osx-#{arch}.dmg"
   name "Filee"
