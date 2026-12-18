@@ -46,13 +46,13 @@ jobs:
     steps:
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        uses: Homebrew/actions/setup-homebrew@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up git
         id: git_setup
-        uses: Homebrew/actions/git-user-config@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        uses: Homebrew/actions/git-user-config@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
           username: github-actions[bot]
 
@@ -124,7 +124,7 @@ jobs:
           ref: main
 
       - name: Set up git
-        uses: Homebrew/actions/git-user-config@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        uses: Homebrew/actions/git-user-config@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
         with:
           username: github-actions[bot]
 
@@ -153,7 +153,7 @@ jobs:
 
       - name: Open pull request
         if: steps.bump.outputs.branch != ''
-        uses: Homebrew/actions/get-or-create-pull-request@b5774e604ae5b43db5b6eb59a831cb604f1ce660
+        uses: Homebrew/actions/get-or-create-pull-request@9938643fc0d849caeb9950072e7d54294e160eb2
         with:
           head: ${{ steps.bump.outputs.branch }}
           base: main
