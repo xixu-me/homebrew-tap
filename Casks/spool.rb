@@ -1,6 +1,6 @@
 cask "spool" do
-  version "1.8.1"
-  sha256 "5d2caedecd582657d44dea1fba165cbc593b9fa1f185dfecfd8240f4176ba2b4"
+  version "1.9.0"
+  sha256 "2c99503a5170704401cfb78c812832bf473e3abaf6240416e96605026321792e"
 
   url "https://github.com/emoonadev/Spool/releases/download/v#{version}/Spool-#{version}.dmg"
   name "Spool"
