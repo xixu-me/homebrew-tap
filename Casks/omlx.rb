@@ -1,15 +1,17 @@
 cask "omlx" do
-  os_suffix = "macos26-27"
-  dmg_sha256 = "fde2a188deaf4d80ba17a3c1d40723a05db0f90b07a33ddaa030c58d1bd49e39"
-  if OnSystem.os_condition_met?(:sequoia, :or_older)
-    os_suffix = "macos15-sequoia"
-    dmg_sha256 = "ff087eba871e4394dab2427b296c080e93c139c83cb438e8c7d861193b339e5b"
+  version "0.8.7"
+
+  on_sequoia do
+    sha256 "ea8a5a989fe841f5c47d120a8bcadce81491608c598dfd7fcad0a96922bb1320"
+
+    url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-macos15-sequoia.dmg"
+  end
+  on_tahoe :or_newer do
+    sha256 "61cf3c0fceaf49dd9e0c212b01eec222296379a932f7f8014a0f96d7fa3d6131"
+
+    url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-macos26-27.dmg"
   end
 
-  version "0.8.5"
-  sha256 dmg_sha256
-
-  url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-#{os_suffix}.dmg"
   name "oMLX"
   desc "LLM inference server with continuous batching and SSD caching"
   homepage "https://omlx.ai/"
