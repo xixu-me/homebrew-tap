@@ -1,6 +1,6 @@
 cask "okvideo" do
-  version "0.9.5"
-  sha256 "4c2c01d228355379ac9c036a98ad44df5b5c3e9218ca01e5381da4a29a4b8658"
+  version "0.9.6"
+  sha256 "5b12820c70820896fd67714637be227da797b7e1dfe240e49a0cde6cce4581c4"
 
   url "https://github.com/yaolin-dev/OKVideoMac/releases/download/v#{version}/OKVideoMac-#{version}.dmg"
   name "OKVideoMac"
