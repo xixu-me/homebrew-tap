@@ -1,9 +1,9 @@
 class ConcordProxy < Formula
   desc "Rule-based proxy core written in Rust, compatible with Clash profiles"
   homepage "https://github.com/concord-net/concord"
-  url "https://github.com/concord-net/concord/archive/refs/tags/v0.1.0+3.tar.gz"
-  version "0.1.0+3"
-  sha256 "6f258196faaeb1fc4196c0a738ecd02b6b0ac65fec0692873c9c0df70547cb3c"
+  url "https://github.com/concord-net/concord/archive/refs/tags/v0.1.1+3.tar.gz"
+  version "0.1.1+3"
+  sha256 "9d957ac76f898ff7598524f46b77ef1a123cc62bc8f32534592405622836ec6b"
   license "GPL-3.0-or-later"
   head "https://github.com/concord-net/concord.git", branch: "main"
 
