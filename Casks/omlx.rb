@@ -2,7 +2,7 @@ cask "omlx" do
   version "0.8.8"
 
   on_sequoia do
-    sha256 "ea8a5a989fe841f5c47d120a8bcadce81491608c598dfd7fcad0a96922bb1320"
+    sha256 "4cb3db5b249fb812f899fea5bbcb99cee7193a025a2e6262a8b1b7226d9f31a5"
 
     url "https://github.com/jundot/omlx/releases/download/v#{version}/oMLX-#{version}-macos15-sequoia.dmg"
   end
