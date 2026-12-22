@@ -1,11 +1,8 @@
 class ConcordProxy < Formula
   desc "Rule-based proxy core written in Rust, compatible with Clash profiles"
   homepage "https://github.com/concord-net/concord"
-  url "https://github.com/concord-net/concord/archive/refs/tags/v0.1.1+3.tar.gz"
   version "0.1.1+3"
-  sha256 "9d957ac76f898ff7598524f46b77ef1a123cc62bc8f32534592405622836ec6b"
   license "GPL-3.0-or-later"
-  head "https://github.com/concord-net/concord.git", branch: "main"
 
   livecheck do
     url :stable
@@ -13,47 +10,43 @@ class ConcordProxy < Formula
     strategy :github_latest
   end
 
-  depends_on "cmake" => :build
-  depends_on "go" => :build
-  depends_on "rust" => :build
+  on_macos do
+    on_arm do
+      url "https://github.com/concord-net/concord/releases/download/v0.1.1%2B3/concord-v0.1.1.3-aarch64-apple-darwin.tar.gz"
+      sha256 "a4c83393613c041dc7f157412319b4b63158e3cb8af8f3c922b78b63aed6dda7"
+    end
+    on_intel do
+      url "https://github.com/concord-net/concord/releases/download/v0.1.1%2B3/concord-v0.1.1.3-x86_64-apple-darwin.tar.gz"
+      sha256 "20820e713e6bf90a99aee0a209d8f54f655b10b817466548f9b867061337356a"
+    end
+  end
 
   on_linux do
-    depends_on "llvm" => :build
+    on_arm do
+      url "https://github.com/concord-net/concord/releases/download/v0.1.1%2B3/concord-v0.1.1.3-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "7af21d566a705929b4e764288dcf3e52af14a5df19b38899d77230e7579c5fec"
+    end
+    on_intel do
+      url "https://github.com/concord-net/concord/releases/download/v0.1.1%2B3/concord-v0.1.1.3-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "2715bc68651ac544b02f5d8c10c9fc4aeac22cd1a024a0367e26f8e483614811"
+    end
   end
 
   conflicts_with "concord", because: "both install a concord binary"
 
   def install
-    go_version = Utils.safe_popen_read("go", "env", "GOVERSION").strip
-    inreplace "crates/tsnet/go/go.mod", /^toolchain go\S+$/, "toolchain #{go_version}"
+    libexec.install "concord"
 
-    arch = Hardware::CPU.arm? ? "aarch64" : "x86_64"
-    os = OS.mac? ? "apple-darwin" : "unknown-linux-gnu"
-    target = "#{arch}-#{os}"
-
-    # crates/tsnet/build.rs clears the environment before invoking cgo, so it
-    # cannot run Homebrew's superenv compiler shims (which require HOMEBREW_*).
-    # On macOS, also set the final install_name before codesign and SHA-256
-    # pinning so Homebrew's fix_dynamic_linkage does not modify the dylib and
-    # invalidate the embedded CONCORD_TSNET_SHA256 pin.
+    # On macOS, Homebrew's fix_dynamic_linkage rewrites LC_ID_DYLIB and re-signs
+    # Mach-O dylibs in the keg, which would invalidate concord's embedded
+    # CONCORD_TSNET_SHA256 pin. Stage it gzipped and unpack in post_install_steps.
     if OS.mac?
-      inreplace "crates/tsnet/build_plan.rs", '("clang".into(), rest)', '("/usr/bin/clang".into(), rest)'
-      inreplace "crates/tsnet/build.rs",
-                '"-s -w -buildid="',
-                %Q("-s -w -buildid= -extldflags=-Wl,-install_name,#{opt_libexec}/libconcord_tsnet.dylib")
+      system "gzip", "-n", "libconcord_tsnet.dylib"
+      libexec.install "libconcord_tsnet.dylib.gz"
     else
-      non_shim_path = ENV["PATH"].split(File::PATH_SEPARATOR)
-                                 .reject { |p| p.include?("/shims/") }
-                                 .join(File::PATH_SEPARATOR)
-      ENV["CC_#{target.tr("-", "_")}"] = which(ENV.cc, non_shim_path)
+      libexec.install "libconcord_tsnet.so"
     end
 
-    ENV["GOTOOLCHAIN"] = "local"
-    system "cargo", "run", "--locked", "-p", "xtask", "--",
-           "dist", "--target", target, "--out", buildpath/"dist"
-
-    libexec.install buildpath/"dist/concord"
-    libexec.install buildpath/"dist"/shared_library("libconcord_tsnet")
     bin.write_exec_script libexec/"concord"
 
     (buildpath/"config.yaml").write <<~YAML
@@ -61,6 +54,13 @@ class ConcordProxy < Formula
       mixed-port: 7890
     YAML
     pkgetc.install "config.yaml"
+  end
+
+  post_install_steps do
+    on_macos do
+      install_gzipped_executable "libconcord_tsnet.dylib.gz", "libconcord_tsnet.dylib",
+                                 source_base: :libexec, target_base: :libexec
+    end
   end
 
   def caveats
@@ -78,6 +78,7 @@ class ConcordProxy < Formula
   end
 
   test do
+    assert_path_exists libexec/shared_library("libconcord_tsnet")
     assert_match "Usage: concord run", shell_output("#{bin}/concord run --help")
 
     (testpath/"config.yaml").write <<~YAML
