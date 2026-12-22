@@ -36,21 +36,54 @@ function validateRelease(release) {
   return { arm64, x64 };
 }
 
-async function discover() {
+const dnsSubnets = ["223.5.5.0/24", "119.29.29.0/24"];
+const maxCandidateAddresses = 4;
+
+async function resolveChinaAddresses(host) {
   // OPPO uses split DNS. The same hostname serves the international site from GitHub's default resolver.
-  const host = new URL(homepage).hostname;
-  const dnsUrl = new URL("https://dns.google/resolve");
-  // Use a public mainland resolver subnet as the regional DNS hint.
-  dnsUrl.search = new URLSearchParams({ name: host, type: "A", edns_client_subnet: "223.5.5.0/24" });
-  const dnsResponse = await fetch(dnsUrl, { signal: AbortSignal.timeout(15_000) });
-  if (!dnsResponse.ok) throw new Error("Could not resolve the OPPO China site");
-  const dns = await dnsResponse.json();
-  const address = dns.Answer?.find((answer) => answer.name === host + "." &&
-    answer.type === 1 && isIPv4(answer.data))?.data;
-  if (dns.Status !== 0 || !address) {
-    throw new Error("No address for the OPPO China site (DNS status " + dns.Status + ")");
+  const addresses = [];
+  const seen = new Set();
+  const errors = [];
+
+  for (const subnet of dnsSubnets) {
+    const dnsUrl = new URL("https://dns.google/resolve");
+    // Use public mainland resolver subnets as regional DNS hints.
+    dnsUrl.search = new URLSearchParams({ name: host, type: "A", edns_client_subnet: subnet });
+    try {
+      const dnsResponse = await fetch(dnsUrl, { signal: AbortSignal.timeout(15_000) });
+      if (!dnsResponse.ok) {
+        errors.push(`ECS ${subnet}: HTTP ${dnsResponse.status}`);
+        continue;
+      }
+      const dns = await dnsResponse.json();
+      if (dns.Status !== 0) {
+        errors.push(`ECS ${subnet}: DNS status ${dns.Status}`);
+        continue;
+      }
+      for (const answer of dns.Answer ?? []) {
+        if (
+          answer.name === host + "." && answer.type === 1 &&
+          isIPv4(answer.data) && !seen.has(answer.data)
+        ) {
+          seen.add(answer.data);
+          addresses.push(answer.data);
+          if (addresses.length >= maxCandidateAddresses) return addresses;
+        }
+      }
+    } catch (error) {
+      errors.push(`ECS ${subnet}: ${error.message}`);
+    }
   }
 
+  if (addresses.length === 0) {
+    throw new Error(
+      "No address for the OPPO China site" + (errors.length ? ` (${errors.join("; ")})` : ""),
+    );
+  }
+  return addresses;
+}
+
+async function discoverWithAddress(host, address) {
   const { chromium } = require("playwright-core");
   const browser = await chromium.launch({
     channel: "chrome",
@@ -87,6 +120,7 @@ async function discover() {
         const title = await page.title().catch(() => "");
         const text = await page.locator("body").innerText({ timeout: 2000 }).catch(() => "");
         console.error("OPPO download page:", JSON.stringify({
+          address,
           url: url.origin + url.pathname + url.hash,
           title,
           text: text.slice(0, 500),
@@ -113,6 +147,27 @@ async function discover() {
   } finally {
     await browser.close();
   }
+}
+
+async function discover() {
+  const host = new URL(homepage).hostname;
+  const addresses = await resolveChinaAddresses(host);
+  const attempts = addresses.length === 1 ? [addresses[0], addresses[0]] : addresses;
+
+  let lastError;
+  for (let i = 0; i < attempts.length; i += 1) {
+    const address = attempts[i];
+    try {
+      return await discoverWithAddress(host, address);
+    } catch (error) {
+      lastError = error;
+      console.error(`OPPO discover attempt ${i + 1}/${attempts.length} via ${address} failed: ${error.message}`);
+      if (i + 1 < attempts.length) {
+        await new Promise((resolve) => setTimeout(resolve, 3_000));
+      }
+    }
+  }
+  throw lastError;
 }
 
 async function verifyDownload(arch, { downloadUrl, sha256 }) {
