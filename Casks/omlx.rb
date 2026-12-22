@@ -16,12 +16,8 @@ cask "omlx" do
   desc "LLM inference server with continuous batching and SSD caching"
   homepage "https://omlx.ai/"
 
-  # The "latest" release on GitHub can sometimes be a dev or RC version, so we
-  # have to check all releases to identify the latest stable version.
   livecheck do
-    url :url
-    regex(/^v?(\d+(?:\.\d+)+)$/i)
-    strategy :github_releases
+    skip "The tap checks upstream releases for all macOS variants in its autobump workflow."
   end
 
   auto_updates true
