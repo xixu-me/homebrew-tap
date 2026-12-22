@@ -5,9 +5,7 @@ class ConcordProxy < Formula
   license "GPL-3.0-or-later"
 
   livecheck do
-    url :stable
-    regex(/^v?(\d+(?:\.\d+)+(?:\+\d+)?)$/i)
-    strategy :github_latest
+    skip "The tap checks upstream releases and SHA256SUMS in its autobump workflow."
   end
 
   on_macos do
