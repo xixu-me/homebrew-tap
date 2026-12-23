@@ -2,7 +2,7 @@ class Tzst < Formula
   include Language::Python::Virtualenv
 
   desc "Zstandard-compressed tar archive utility"
-  homepage "https://tzst.xi-xu.me/"
+  homepage "https://github.com/xixu-me/tzst"
   url "https://files.pythonhosted.org/packages/9a/e8/a5485d63b9df7ba10a9e4af449d45fc6506abb4a983ffa017244b5b7a803/tzst-1.3.5.tar.gz"
   sha256 "41ff7df17b120309ac5c79a5d7e1ee1e4b663b7ecaf5196609bca900751978b0"
   license "BSD-3-Clause"

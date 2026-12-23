@@ -8,7 +8,7 @@ cask "filee" do
   url "https://github.com/KnifeLemon/Filee/releases/download/v#{version}/Filee-#{version}-osx-#{arch}.dmg"
   name "Filee"
   desc "Offline drag-and-drop file converter"
-  homepage "https://filee.sh/"
+  homepage "https://github.com/KnifeLemon/Filee"
 
   livecheck do
     url :url
@@ -42,6 +42,6 @@ cask "filee" do
   caveats <<~EOS
     Filee macOS builds are ad-hoc signed and not notarized.
     macOS Gatekeeper may block it on first launch; allow it in
-    System Settings -> Privacy & Security.
+    System Settings → Privacy & Security.
   EOS
 end

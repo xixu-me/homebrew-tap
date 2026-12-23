@@ -12,7 +12,7 @@ cask "douyin-open-cli" do
     caveats <<~EOS
       ByteDance does not sign or notarize the macOS `douyin-open-cli` binary.
       macOS Gatekeeper may block it on first run; allow it in
-      System Settings -> Privacy & Security.
+      System Settings → Privacy & Security.
     EOS
   end
 

@@ -34,9 +34,9 @@ cask "spool" do
       rmdir: "~/Library/Logs/Kaset"
 
   caveats <<~EOS
-    Spool macOS releases may be ad-hoc signed and not notarized.
+    Spool macOS builds are ad-hoc signed and not notarized.
     macOS Gatekeeper may block it on first launch; allow it in
-    System Settings -> Privacy & Security, or see the upstream README at
+    System Settings → Privacy & Security, or see the upstream README at
     #{homepage}#download for launch instructions.
   EOS
 end

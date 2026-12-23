@@ -8,7 +8,7 @@ cask "sparkle-mihomo" do
   url "https://github.com/xishang0128/sparkle/releases/download/#{version}/sparkle-macos-#{version}-#{arch}.pkg"
   name "Sparkle"
   desc "Mihomo proxy client"
-  homepage "https://github.com/xishang0128/sparkle/"
+  homepage "https://github.com/xishang0128/sparkle"
 
   livecheck do
     url :url

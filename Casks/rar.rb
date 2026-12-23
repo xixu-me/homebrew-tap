@@ -25,6 +25,6 @@ cask "rar" do
   caveats <<~EOS
     RARLAB does not sign or notarize the macOS `rar` and `unrar` binaries.
     macOS Gatekeeper may block them on first run; allow them in
-    System Settings -> Privacy & Security.
+    System Settings → Privacy & Security.
   EOS
 end

@@ -5,7 +5,7 @@ cask "openzip" do
   url "https://github.com/burakgon/openzip-mac/releases/download/v#{version}/OpenZip.dmg"
   name "OpenZip"
   desc "Archive manager to browse, modify, and create archives"
-  homepage "https://burakgon.github.io/openzip-mac/"
+  homepage "https://github.com/burakgon/openzip-mac"
 
   livecheck do
     url "https://github.com/burakgon/openzip-mac/releases/latest/download/appcast.xml"

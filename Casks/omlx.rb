@@ -14,7 +14,7 @@ cask "omlx" do
 
   name "oMLX"
   desc "LLM inference server with continuous batching and SSD caching"
-  homepage "https://omlx.ai/"
+  homepage "https://github.com/jundot/omlx"
 
   livecheck do
     skip "The tap checks upstream releases for all macOS variants in its autobump workflow."

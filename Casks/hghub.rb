@@ -37,6 +37,6 @@ cask "hghub" do
   caveats <<~EOS
     HGhub macOS builds are ad-hoc signed and not notarized.
     macOS Gatekeeper may block it on first launch; allow it in
-    System Settings -> Privacy & Security.
+    System Settings → Privacy & Security.
   EOS
 end
