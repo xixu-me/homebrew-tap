@@ -1,3 +1,4 @@
 {
-  "chatterfly": "homebrew/cask"
+  "chatterfly": "homebrew/cask",
+  "omlx": "homebrew/cask"
 }

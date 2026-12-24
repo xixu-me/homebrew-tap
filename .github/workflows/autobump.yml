@@ -9,13 +9,11 @@ on:
     paths:
       - .github/workflows/autobump.yml
       - .github/scripts/concord-proxy-release.cjs
-      - .github/scripts/omlx-release.cjs
       - .github/scripts/oppo-connect-release.cjs
   pull_request:
     paths:
       - .github/workflows/autobump.yml
       - .github/scripts/concord-proxy-release.cjs
-      - .github/scripts/omlx-release.cjs
       - .github/scripts/oppo-connect-release.cjs
   schedule:
     # Every 3 hours at 23 minutes past the hour
@@ -250,91 +248,4 @@ jobs:
           base: main
           title: concord-proxy ${{ steps.bump.outputs.version }}
           body: All four macOS and Linux archives match the SHA-256 values published in upstream SHA256SUMS.
-          token: ${{ secrets.AUTOBUMP_TOKEN }}
-
-  discover-omlx:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      release: ${{ steps.discover.outputs.release }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Find and verify the official oMLX release
-        id: discover
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          release="$(node .github/scripts/omlx-release.cjs discover)"
-          [[ -n "$release" ]] || exit 0
-
-          version="$(jq -er '.version' <<<"$release")"
-          echo "Found oMLX $version for both Sequoia and Tahoe macOS variants."
-          [[ "$GITHUB_EVENT_NAME" != pull_request ]] || exit 0
-
-          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --base main \
-            --head "omlx-$version" --state all --limit 1 --json number --jq '.[0].number // empty')"
-          if [[ -n "$existing" ]]; then
-            echo "oMLX $version already has PR #$existing."
-            exit 0
-          fi
-
-          OMLX_RELEASE="$release" node .github/scripts/omlx-release.cjs verify
-          printf 'release=%s\n' "$release" >> "$GITHUB_OUTPUT"
-
-  publish-omlx:
-    needs: discover-omlx
-    if: github.ref == 'refs/heads/main' && needs.discover-omlx.outputs.release != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      pull-requests: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: main
-
-      - name: Set up git
-        uses: Homebrew/actions/git-user-config@9938643fc0d849caeb9950072e7d54294e160eb2 # 2026.12.14.1
-        with:
-          username: github-actions[bot]
-
-      - name: Prepare and push the Cask update
-        id: bump
-        env:
-          OMLX_RELEASE: ${{ needs.discover-omlx.outputs.release }}
-        run: |
-          version="$(node .github/scripts/omlx-release.cjs bump)"
-          [[ -n "$version" ]] || exit 0
-          branch="omlx-$version"
-          cask=Casks/omlx.rb
-
-          # A previous run may have pushed the branch but failed to open its PR.
-          remote_head="$(git ls-remote --branches origin "refs/heads/$branch")"
-          if [[ -n "$remote_head" ]]; then
-            git fetch origin "refs/heads/$branch"
-            git show "FETCH_HEAD:$cask" | cmp - "$cask"
-          else
-            git add -- "$cask"
-            git diff --cached --check
-            git commit -m "omlx $version"
-            git push origin "HEAD:refs/heads/$branch"
-          fi
-          printf 'branch=%s\nversion=%s\n' "$branch" "$version" >> "$GITHUB_OUTPUT"
-
-      - name: Open pull request
-        if: steps.bump.outputs.branch != ''
-        uses: Homebrew/actions/get-or-create-pull-request@9938643fc0d849caeb9950072e7d54294e160eb2
-        with:
-          head: ${{ steps.bump.outputs.branch }}
-          base: main
-          title: omlx ${{ steps.bump.outputs.version }}
-          body: Both Sequoia and Tahoe macOS DMGs match the SHA-256 digests published on the upstream GitHub release.
           token: ${{ secrets.AUTOBUMP_TOKEN }}
