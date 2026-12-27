@@ -1,9 +1,9 @@
 cask "hongguo-open-player" do
   arch arm: "arm64", intel: "x64"
 
-  version "1.17.0"
-  sha256 arm:   "7cf93a78cd5919580be7f232a04210ee40265b9dd014e339c5641ff056455f7b",
-         intel: "88e74b90fe0b854629d4fd83ac72ad15ce37f8faf379fdebe5fa1632876abc15"
+  version "1.18.1"
+  sha256 arm:   "bdabd39d6808197da181c440888fb6fa149e7529f0ef08a2f8a813629fcf94e2",
+         intel: "030a2627b4760357dba8ff0451bfe9dab2d7713055090d0f8b0d4e60221b2668"
 
   url "https://github.com/zfdang/hongguo-open-player/releases/download/v#{version}/hongguo-open-player-#{version}-mac-#{arch}.dmg"
   name "Hongguo Open Player"
