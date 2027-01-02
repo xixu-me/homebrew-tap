@@ -8,7 +8,7 @@ cask "filee" do
   url "https://github.com/KnifeLemon/Filee/releases/download/v#{version}/Filee-#{version}-osx-#{arch}.dmg"
   name "Filee"
   desc "Offline drag-and-drop file converter"
-  homepage "https://github.com/KnifeLemon/Filee"
+  homepage "https://filee.sh/"
 
   livecheck do
     url :url

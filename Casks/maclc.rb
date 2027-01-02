@@ -5,7 +5,7 @@ cask "maclc" do
   url "https://github.com/OZBM/MacLC/releases/download/#{version}/maclc-#{version}.dmg"
   name "MacLC"
   desc "Video player with HDR, GPU upscaling, and frame interpolation"
-  homepage "https://github.com/OZBM/MacLC"
+  homepage "https://www.hazenstudio.com/maclc/"
 
   livecheck do
     url :url
@@ -41,7 +41,7 @@ cask "maclc" do
     MacLC macOS builds are ad-hoc signed and not notarized.
     macOS Gatekeeper may block it on first launch; allow it in
     System Settings → Privacy & Security, or see the upstream README at
-    #{homepage}#install for launch instructions.
+    https://github.com/OZBM/MacLC#install for launch instructions.
 
     YouTube and web video playback requires yt-dlp (`brew install yt-dlp`).
   EOS

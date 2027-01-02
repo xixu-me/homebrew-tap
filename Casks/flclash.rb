@@ -8,7 +8,7 @@ cask "flclash" do
   url "https://github.com/concord-net/FlClash/releases/download/v#{version}/FlClash-#{version}-macos-#{arch}.dmg"
   name "FlClash"
   desc "Multi-platform proxy client based on the Concord core"
-  homepage "https://github.com/concord-net/FlClash"
+  homepage "https://concord-net.github.io/FlClash/"
 
   livecheck do
     url :url
@@ -38,6 +38,6 @@ cask "flclash" do
     FlClash macOS builds are ad-hoc signed and not notarized.
     macOS Gatekeeper may block it on first launch; allow it in
     System Settings → Privacy & Security, or see the upstream README at
-    #{homepage}#download for launch instructions.
+    https://github.com/concord-net/FlClash#download for launch instructions.
   EOS
 end
